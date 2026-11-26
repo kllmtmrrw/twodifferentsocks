@@ -17,6 +17,8 @@
   --kraft: #CBA57C;      /* Mein Wunsch ist … – Kraftpapier */
   --kraft-ink: #2A1D12;
   --mwi-red: #B3122E;    /* Mein Wunsch ist … – Rot */
+  --vg-green: #3E4A35;   /* Vergelt's – Chiemgau-Grün */
+  --vg-silver: #A9B2B0;  /* Vergelt's – Silber */
 
   --font-display: "Bricolage Grotesque", system-ui, sans-serif;
   --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -133,6 +135,11 @@ a:hover { color: #555; }
   font-size: 12px; transform: rotate(-2deg);
 }
 .sock--mwi .sock__more { background: var(--mwi-red); color: var(--white); }
+
+.sock--vg .sock__card { background: var(--vg-green); color: #EDEBE4; }
+.sock--vg .sock__label { color: var(--vg-silver); }
+.sock--vg .sock__logo { width: 100%; max-width: 230px; height: auto; align-self: center; }
+.sock--vg .sock__more { background: #EDEBE4; color: var(--vg-green); }
 
 .sock--next .sock__card { border: 2px dashed var(--ink); background: var(--white); color: var(--ink); }
 .sock--next .sock__more { background: var(--ink); color: var(--white); }
