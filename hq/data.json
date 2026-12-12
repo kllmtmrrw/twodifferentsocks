@@ -6,7 +6,7 @@
   "kpis": [
     {
       "label": "Partner zugelassen",
-      "value": "0 / 10",
+      "value": "5 / 8",
       "spark": [
         0,
         0,
@@ -61,7 +61,7 @@
           "name": "Vertrieb & Partner",
           "sub": "Awin, Händler, Partner-Links",
           "status": "warn",
-          "headline": "10 Bewerbungen bei Awin offen, noch keine Zusage",
+          "headline": "5 zugelassen, 3 Bewerbungen offen",
           "spark": [
             0,
             1,
@@ -75,11 +75,11 @@
           "metrics": [
             [
               "Zugelassen",
-              "0"
+              "5"
             ],
             [
               "Offen",
-              "10"
+              "3"
             ]
           ],
           "agent": {
@@ -88,15 +88,13 @@
           },
           "list": [
             "Spielemax",
-            "Carrera Toys",
-            "Exit Toys",
             "Tipp Kick",
-            "Thalia",
             "Pinolino",
-            "bücher.de",
+            "Wobie",
+            "Schulranzen",
+            "Carrera Toys",
             "Babyprofi",
-            "eleonto",
-            "Natürlich Familie"
+            "eleonto"
           ],
           "facts": [
             "Awin Publisher-ID 3158791"

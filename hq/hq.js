@@ -199,7 +199,7 @@
   function applyAwin(d, a) {
     var pr = a.programmes || {};
     var joined = (pr.joined || []).length, pending = (pr.pending || []).length;
-    var total = joined + pending + (pr.rejected || []).length + (pr.suspended || []).length;
+    var total = joined + pending; // Abgelehnte und gesperrte Programme zählen nicht mit
     d.kpis.forEach(function (k) {
       if (k.label === 'Partner zugelassen') { k.value = joined + ' / ' + total; delete k.spark; }
       if (k.label === 'Provision 30 Tage') { k.value = eur(a.commission.total); k.spark = a.commission.spark; }
