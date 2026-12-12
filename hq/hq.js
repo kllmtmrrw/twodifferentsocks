@@ -218,6 +218,24 @@
     d.updated = a.updated;
   }
 
+  // VINWEAR-Berichte der Teams in die Karten legen.
+  var LEVEL = { ok: 'ok', warn: 'warn', critical: 'todo' };
+  function applyVinwear(d, v) {
+    var vin = d.projects.filter(function (p) { return p.id === 'vin'; })[0];
+    if (!vin) return;
+    vin.teams.forEach(function (t) {
+      var r = (v.teams || {})[t.id];
+      if (!r || r.error) return;
+      t.status = LEVEL[r.level] || 'warn';
+      t.headline = r.headline;
+      t.metrics = r.kpis;
+      if (r.spark && r.spark.values.length > 1) { t.spark = r.spark.values; t.sparkCaption = r.spark.label; }
+    });
+    var worst = vin.teams.some(function (t) { return t.status === 'todo'; }) ? 'todo' : vin.teams.some(function (t) { return t.status === 'warn'; }) ? 'warn' : 'ok';
+    vin.status = worst;
+    vin.headline = 'Live aus dem VINWEAR-System.';
+  }
+
   function load() {
     var btn = document.getElementById('reload');
     btn.classList.add('spin');
@@ -227,7 +245,13 @@
         return fetch('/hq/api/awin', { cache: 'no-store' })
           .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
           .then(function (a) { applyAwin(d, a); return d; })
-          .catch(function () { return d; });
+          .catch(function () { return d; })
+          .then(function (d2) {
+            return fetch('/hq/api/vinwear', { cache: 'no-store' })
+              .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+              .then(function (v) { applyVinwear(d2, v); return d2; })
+              .catch(function () { return d2; });
+          });
       })
       .then(render)
       .catch(function () {

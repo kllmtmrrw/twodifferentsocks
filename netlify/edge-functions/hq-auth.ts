@@ -171,6 +171,17 @@ export default async (req: Request, context: { next: () => Promise<Response> }) 
     }
   }
 
+  if (url.pathname === '/hq/api/vinwear' && !isAdmin) {
+    const mine = info!.scopes.filter((x) => x === 'vin' || x.startsWith('vin:'));
+    if (!mine.length) return new Response('Kein Zugriff', { status: 403, headers: head });
+    const res = await context.next();
+    if (!res.ok || mine.includes('vin')) return res;
+    const d = await res.json();
+    const allowed = new Set(mine.map((x) => x.slice(4)));
+    d.teams = Object.fromEntries(Object.entries(d.teams ?? {}).filter(([k]) => allowed.has(k)));
+    return new Response(JSON.stringify(d), { status: 200, headers: head_json });
+  }
+
   if (url.pathname === '/hq/data.json') {
     const res = await context.next();
     const d = await res.json();
