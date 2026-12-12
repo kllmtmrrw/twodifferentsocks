@@ -43,3 +43,18 @@ export const json = (body, status = 200) =>
     status,
     headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' },
   });
+
+// Wer ruft an? Admin oder aktiver Nutzer (mit Rechten). null = nicht angemeldet/gesperrt.
+export async function whoami(req) {
+  const secret = process.env.HQ_SECRET;
+  if (!secret) return null;
+  const uid = readSession(req, secret);
+  if (!uid) return null;
+  if (uid === ADMIN) return { uid, name: 'Fabian', scopes: null };
+  const u = (await loadUsers()).find((x) => x.id === uid);
+  return u && !u.disabled ? { uid, name: u.name, scopes: u.scopes } : null;
+}
+
+const state = () => getStore({ name: 'hq-state', consistency: 'strong' });
+export const getState = async (key, fallback) => (await state().get(key, { type: 'json' })) ?? fallback;
+export const setState = (key, value) => state().setJSON(key, value);

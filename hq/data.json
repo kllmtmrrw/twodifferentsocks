@@ -98,10 +98,6 @@
             "eleonto",
             "Natürlich Familie"
           ],
-          "chips": {
-            "meldungen": 1,
-            "freigabe": 0
-          },
           "facts": [
             "Awin Publisher-ID 3158791"
           ]
@@ -137,10 +133,12 @@
             "name": "Mia",
             "line": "Bitte @meinwunschist auf Instagram und TikTok sichern, bevor wir posten."
           },
-          "chips": {
-            "meldungen": 1,
-            "freigabe": 1
-          }
+          "meldungen": [
+            {
+              "id": "mwi-marketing-1",
+              "text": "@meinwunschist auf Instagram und TikTok sichern"
+            }
+          ]
         },
         {
           "id": "design",
@@ -172,10 +170,6 @@
           "agent": {
             "name": "Lotte",
             "line": "Alles im Look. Der Wunschzettel kann jetzt mehrere Seiten."
-          },
-          "chips": {
-            "meldungen": 0,
-            "freigabe": 0
           }
         },
         {
@@ -209,10 +203,12 @@
             "name": "Ben",
             "line": "Nächster Schritt: Produkte vom Server laden und Elternbereich mit „Ich schenk's“."
           },
-          "chips": {
-            "meldungen": 1,
-            "freigabe": 0
-          }
+          "meldungen": [
+            {
+              "id": "mwi-technik-1",
+              "text": "App auf dem iPad über TestFlight testen"
+            }
+          ]
         },
         {
           "id": "finanzen",
@@ -245,10 +241,16 @@
             "name": "Theo",
             "line": "Awin schickt Gutschriften, du schreibst keine Rechnungen. Steuerfragen mit der Steuerberatung klären."
           },
-          "chips": {
-            "meldungen": 2,
-            "freigabe": 0
-          }
+          "meldungen": [
+            {
+              "id": "mwi-finanzen-1",
+              "text": "Revolut-Unterkonto für Provisionen anlegen"
+            },
+            {
+              "id": "mwi-finanzen-2",
+              "text": "Revolut mit Lexware Office verbinden"
+            }
+          ]
         },
         {
           "id": "recht",
@@ -281,10 +283,16 @@
             "name": "Klara",
             "line": "Vor dem App-Store-Start: Händlerstatus bei Apple angeben und Markenrecherche beim DPMA."
           },
-          "chips": {
-            "meldungen": 2,
-            "freigabe": 0
-          }
+          "meldungen": [
+            {
+              "id": "mwi-recht-1",
+              "text": "Vor Store-Start: DSA-Händlerstatus bei Apple angeben"
+            },
+            {
+              "id": "mwi-recht-2",
+              "text": "Markenrecherche „Mein Wunsch ist“ beim DPMA"
+            }
+          ]
         }
       ]
     },
@@ -311,7 +319,10 @@
               "wird angebunden"
             ]
           ],
-          "link": "https://vinwear.de/hq"
+          "link": "https://vinwear.de/hq",
+          "agent": {
+            "name": "Vera"
+          }
         },
         {
           "id": "design",
@@ -326,7 +337,10 @@
               "wird angebunden"
             ]
           ],
-          "link": "https://vinwear.de/hq"
+          "link": "https://vinwear.de/hq",
+          "agent": {
+            "name": "Dana"
+          }
         },
         {
           "id": "produktion",
@@ -341,7 +355,10 @@
               "wird angebunden"
             ]
           ],
-          "link": "https://vinwear.de/hq"
+          "link": "https://vinwear.de/hq",
+          "agent": {
+            "name": "Paul"
+          }
         },
         {
           "id": "logistik",
@@ -356,7 +373,10 @@
               "wird angebunden"
             ]
           ],
-          "link": "https://vinwear.de/hq"
+          "link": "https://vinwear.de/hq",
+          "agent": {
+            "name": "Lena"
+          }
         },
         {
           "id": "buchhaltung",
@@ -371,7 +391,10 @@
               "wird angebunden"
             ]
           ],
-          "link": "https://vinwear.de/hq"
+          "link": "https://vinwear.de/hq",
+          "agent": {
+            "name": "Bernd"
+          }
         },
         {
           "id": "marketing",
@@ -386,7 +409,10 @@
               "wird angebunden"
             ]
           ],
-          "link": "https://vinwear.de/hq"
+          "link": "https://vinwear.de/hq",
+          "agent": {
+            "name": "Mia"
+          }
         },
         {
           "id": "it",
@@ -401,7 +427,10 @@
               "wird angebunden"
             ]
           ],
-          "link": "https://vinwear.de/hq"
+          "link": "https://vinwear.de/hq",
+          "agent": {
+            "name": "Theo"
+          }
         },
         {
           "id": "backoffice",
@@ -416,7 +445,10 @@
               "wird angebunden"
             ]
           ],
-          "link": "https://vinwear.de/hq"
+          "link": "https://vinwear.de/hq",
+          "agent": {
+            "name": "Bea"
+          }
         }
       ]
     },

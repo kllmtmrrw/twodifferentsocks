@@ -67,6 +67,7 @@
   }
 
   function render(d) {
+    STATE.d = d;
     var now = new Date();
     document.getElementById('today').textContent = now.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
     document.getElementById('hello').textContent = greeting() + ', ' + (d.anrede || 'Chef') + '.';
@@ -132,10 +133,13 @@
         card.id = 'p-' + p.id + '-' + t.id;
         card.style.setProperty('--c', p.color);
         card.style.setProperty('--tint', tint(p.color, 0.09));
-        var chips = t.agent ? '<span class="chip chip--agent"><span class="av">' + esc(t.agent.name.charAt(0)) + '</span>' + esc(t.agent.name) + ' fragen</span>' : '';
+        var chips = t.agent ? '<button type="button" class="chip chip--agent" data-chat="' + esc(p.id + '|' + t.id) + '"><span class="av">' + esc(t.agent.name.charAt(0)) + '</span>' + esc(t.agent.name) + ' fragen</button>' : '';
         if (t.link) chips += '<a class="chip" href="' + esc(t.link) + '" target="_blank" rel="noopener">Live-HQ öffnen ↗</a>';
-        if (t.chips && t.chips.meldungen) chips += '<span class="chip chip--hot">' + t.chips.meldungen + (t.chips.meldungen === 1 ? ' Meldung' : ' Meldungen') + '</span>';
-        if (t.chips && t.chips.freigabe) chips += '<span class="chip chip--hot">' + t.chips.freigabe + ' zur Freigabe</span>';
+        var open = (t.meldungen || []).filter(function (m) { return !STATE.done[m.id]; });
+        var nFree = open.filter(function (m) { return m.type === 'freigabe'; }).length, nMeld = open.length - nFree;
+        if (nMeld) chips += '<button type="button" class="chip chip--hot" data-meld="' + esc(p.id + '|' + t.id) + '">' + nMeld + (nMeld === 1 ? ' Meldung' : ' Meldungen') + '</button>';
+        if (nFree) chips += '<button type="button" class="chip chip--hot" data-meld="' + esc(p.id + '|' + t.id) + '">' + nFree + ' zur Freigabe</button>';
+        if (!open.length && (t.meldungen || []).length) chips += '<button type="button" class="chip" data-meld="' + esc(p.id + '|' + t.id) + '">Alles erledigt ✓</button>';
         card.innerHTML =
           '<div class="team__head"><span class="team__icon">' + icon(t.icon) + '</span>' +
           '<div><h4 class="team__name">' + esc(t.name) + '</h4><div class="team__sub">' + esc(t.sub) + '</div></div>' +
@@ -147,7 +151,7 @@
           }).join('') + '</div>' +
           (t.list ? '<div class="list">' + t.list.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div>' : '') +
           (t.facts ? '<div class="cap" style="margin-top:0">' + t.facts.map(esc).join(' · ') + '</div>' : '') +
-          (t.agent ? '<p class="agent"><b>' + esc(t.agent.name) + ':</b> ' + esc(t.agent.line) + '</p>' : '') +
+          (t.agent && t.agent.line ? '<p class="agent"><b>' + esc(t.agent.name) + ':</b> ' + esc(t.agent.line) + '</p>' : '') +
           '<div class="chips">' + chips + '</div>';
         grid.appendChild(card);
       });
@@ -236,6 +240,86 @@
     vin.headline = 'Live aus dem VINWEAR-System.';
   }
 
+  // ---------- Chat mit den Team-Bots und Meldungen ----------
+  var STATE = { d: null, done: {} };
+  function findTeam(key) {
+    var k = key.split('|');
+    var p = STATE.d.projects.filter(function (x) { return x.id === k[0]; })[0];
+    var t = p && p.teams.filter(function (x) { return x.id === k[1]; })[0];
+    return p && t ? { p: p, t: t } : null;
+  }
+  function modal(title, color) {
+    var ov = el('div', 'modal');
+    ov.innerHTML = '<div class="modal__box" role="dialog" aria-modal="true" style="--c:' + esc(color) + '"><div class="modal__head"><b></b><button type="button" class="icon-btn" aria-label="Schließen">✕</button></div><div class="modal__body"></div></div>';
+    ov.querySelector('b').textContent = title;
+    function close() { ov.remove(); document.removeEventListener('keydown', onKey); }
+    function onKey(e) { if (e.key === 'Escape') close(); }
+    ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
+    ov.querySelector('button').addEventListener('click', close);
+    document.addEventListener('keydown', onKey);
+    document.body.appendChild(ov);
+    return ov.querySelector('.modal__body');
+  }
+  function snapshot(t) {
+    var parts = [t.headline || ''];
+    (t.metrics || []).forEach(function (m) { parts.push(m[0] + ': ' + m[1]); });
+    if (t.list) parts.push('Liste: ' + t.list.join(', '));
+    if (t.facts) parts.push(t.facts.join('; '));
+    var open = (t.meldungen || []).filter(function (m) { return !STATE.done[m.id]; });
+    if (open.length) parts.push('Offene Meldungen: ' + open.map(function (m) { return m.text; }).join('; '));
+    return parts.join('\n');
+  }
+  var CHATS = {};
+  function openChat(key) {
+    var f = findTeam(key); if (!f) return;
+    var hist = CHATS[key] = CHATS[key] || [];
+    var body = modal(f.t.agent.name + ' · ' + f.t.name, f.p.color);
+    body.innerHTML = '<div class="chat__log" aria-live="polite"></div><form class="chat__form"><textarea rows="2" placeholder="Frag ' + esc(f.t.agent.name) + ' etwas …" required></textarea><button type="submit" class="chat__send">Senden</button></form>';
+    var log = body.querySelector('.chat__log'), ta = body.querySelector('textarea');
+    function bubble(role, text) {
+      var b = el('div', 'bubble bubble--' + role); b.textContent = text; log.appendChild(b); log.scrollTop = log.scrollHeight; return b;
+    }
+    if (!hist.length) bubble('assistant', 'Servus! Ich bin ' + f.t.agent.name + ' und kümmere mich um „' + f.t.name + '“. Was möchtest du wissen?');
+    hist.forEach(function (m) { bubble(m.role, m.content); });
+    function send() {
+      var text = ta.value.trim(); if (!text) return;
+      ta.value = ''; hist.push({ role: 'user', content: text }); bubble('user', text);
+      var wait = bubble('assistant', '…'); wait.classList.add('bubble--wait');
+      fetch('/hq/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ project: f.p.id, team: f.t.id, messages: hist, snapshot: snapshot(f.t) }) })
+        .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || r.status); return j; }); })
+        .then(function (j) { wait.classList.remove('bubble--wait'); wait.textContent = j.reply; hist.push({ role: 'assistant', content: j.reply }); log.scrollTop = log.scrollHeight; })
+        .catch(function (e) { wait.classList.remove('bubble--wait'); wait.classList.add('bubble--err'); wait.textContent = e.message; hist.pop(); });
+    }
+    body.querySelector('form').addEventListener('submit', function (e) { e.preventDefault(); send(); });
+    ta.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
+    ta.focus();
+  }
+  function openMeld(key) {
+    var f = findTeam(key); if (!f) return;
+    var body = modal('Meldungen · ' + f.t.name, f.p.color);
+    function draw() {
+      body.innerHTML = '';
+      (f.t.meldungen || []).forEach(function (m) {
+        var row = el('label', 'meld' + (STATE.done[m.id] ? ' meld--done' : ''));
+        row.innerHTML = '<input type="checkbox"' + (STATE.done[m.id] ? ' checked' : '') + '><span>' + esc(m.text) + (m.type === 'freigabe' ? ' <em>(Freigabe)</em>' : '') + '</span>';
+        row.querySelector('input').addEventListener('change', function (e) {
+          var done = e.target.checked;
+          if (done) STATE.done[m.id] = 1; else delete STATE.done[m.id];
+          draw(); render(STATE.d);
+          fetch('/hq/api/meldungen', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: m.id, done: done }) }).catch(function () {});
+        });
+        body.appendChild(row);
+      });
+    }
+    draw();
+  }
+  document.addEventListener('click', function (e) {
+    var c = e.target.closest && e.target.closest('[data-chat]');
+    if (c) return openChat(c.getAttribute('data-chat'));
+    var m = e.target.closest && e.target.closest('[data-meld]');
+    if (m) openMeld(m.getAttribute('data-meld'));
+  });
+
   function load() {
     var btn = document.getElementById('reload');
     btn.classList.add('spin');
@@ -252,6 +336,12 @@
               .then(function (v) { applyVinwear(d2, v); return d2; })
               .catch(function () { return d2; });
           });
+      })
+      .then(function (d) {
+        return fetch('/hq/api/meldungen', { cache: 'no-store' })
+          .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+          .then(function (j) { STATE.done = {}; (j.done || []).forEach(function (id) { STATE.done[id] = 1; }); return d; })
+          .catch(function () { return d; });
       })
       .then(render)
       .catch(function () {

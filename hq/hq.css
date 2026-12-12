@@ -134,3 +134,24 @@ code { font-family: var(--mono); font-size: .92em; }
   .proj, .icon-btn.spin svg { transition: none; animation: none; }
 }
 .side__logout { margin-top: 24px; color: var(--grey-700); border-top: 1px solid var(--line); border-radius: 0 !important; padding-top: 16px !important; }
+
+/* Chat + Meldungen */
+button.chip { border: 0; cursor: pointer; font-family: inherit; color: inherit; }
+button.chip:hover, a.chip:hover { filter: brightness(.95); }
+button.chip:focus-visible, a.chip:focus-visible { outline: 2px solid var(--c, #0a0a0a); outline-offset: 2px; }
+.modal { position: fixed; inset: 0; background: rgba(10,10,10,.45); display: grid; place-items: center; padding: 16px; z-index: 50; }
+.modal__box { background: #fff; border-radius: 20px; width: 100%; max-width: 560px; max-height: min(720px, 90vh); display: grid; grid-template-rows: auto 1fr; overflow: hidden; border-top: 6px solid var(--c, #0a0a0a); }
+.modal__head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line, #e5e2da); font-size: 17px; }
+.modal__body { display: grid; padding: 16px; gap: 10px; overflow: auto; align-content: start; }
+.chat__log { display: grid; gap: 8px; align-content: start; min-height: 220px; max-height: 50vh; overflow: auto; }
+.bubble { padding: 10px 12px; border-radius: 14px; max-width: 88%; white-space: pre-wrap; line-height: 1.45; font-size: 15px; }
+.bubble--assistant { background: var(--grey-50, #f4f2ec); justify-self: start; }
+.bubble--user { background: var(--c, #0a0a0a); color: #fff; justify-self: end; }
+.bubble--wait { opacity: .6; }
+.bubble--err { background: #fde8e6; color: #b3261e; }
+.chat__form { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; }
+.chat__form textarea { font: inherit; padding: 10px 12px; border: 1.5px solid #cfcac0; border-radius: 12px; resize: none; }
+.chat__send { font: inherit; font-weight: 700; border: 0; border-radius: 12px; padding: 10px 16px; background: var(--c, #0a0a0a); color: #fff; cursor: pointer; }
+.meld { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line, #e5e2da); border-radius: 12px; cursor: pointer; }
+.meld input { width: 20px; height: 20px; margin-top: 1px; accent-color: var(--c, #0a0a0a); }
+.meld--done span { text-decoration: line-through; opacity: .55; }
