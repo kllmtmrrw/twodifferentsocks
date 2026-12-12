@@ -30,11 +30,62 @@ function readCookie(req: Request): string | null {
   return hit ? decodeURIComponent(hit.slice(COOKIE.length + 1)) : null;
 }
 
-async function valid(token: string | null, secret: string): Promise<boolean> {
-  if (!token) return false;
-  const [exp, sig] = token.split('.');
-  if (!exp || !sig || Number(exp) < Date.now()) return false;
-  return same(sig, await hmac(secret, 'hq:' + exp));
+// Cookie-Format: <ablauf>.<uid>.<signatur>  (uid = "admin" oder Nutzer-ID)
+async function session(req: Request, secret: string): Promise<string | null> {
+  const [exp, uid, sig] = (readCookie(req) ?? '').split('.');
+  if (!exp || !uid || !sig || Number(exp) < Date.now()) return null;
+  return same(sig, await hmac(secret, `hq:${exp}:${uid}`)) ? uid : null;
+}
+async function cookieFor(uid: string, secret: string): Promise<string> {
+  const exp = String(Date.now() + DAYS * 86400000);
+  const token = `${exp}.${uid}.${await hmac(secret, `hq:${exp}:${uid}`)}`;
+  return `${COOKIE}=${encodeURIComponent(token)}; Path=/hq; Max-Age=${DAYS * 86400}; HttpOnly; Secure; SameSite=Strict`;
+}
+
+// Fragt die Function nach dem Nutzer (aktiv? welche Bereiche?). 60 Sekunden gemerkt, damit Sperren schnell greifen.
+type Info = { scopes: string[]; name: string } | null;
+const memo = new Map<string, { at: number; info: Info }>();
+async function internal(origin: string, secret: string, body: object): Promise<Response> {
+  return fetch(origin + '/.netlify/functions/hq-internal', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-hq-secret': secret },
+    body: JSON.stringify(body),
+  });
+}
+async function userInfo(origin: string, secret: string, uid: string): Promise<Info> {
+  const hit = memo.get(uid);
+  if (hit && Date.now() - hit.at < 60_000) return hit.info;
+  let info: Info = null;
+  try {
+    const r = await internal(origin, secret, { action: 'check', uid });
+    info = r.ok ? await r.json() : null;
+  } catch { info = null; }
+  memo.set(uid, { at: Date.now(), info });
+  return info;
+}
+
+// Schneidet data.json auf die Bereiche zu, die ein Nutzer sehen darf.
+// deno-lint-ignore no-explicit-any
+function filterData(d: any, scopes: string[], name: string) {
+  const S = new Set(scopes);
+  // deno-lint-ignore no-explicit-any
+  const projects = d.projects.map((p: any) => {
+    if (S.has(p.id)) return p;
+    // deno-lint-ignore no-explicit-any
+    const teams = (p.teams ?? []).filter((t: any) => S.has(`${p.id}:${t.id}`));
+    return teams.length ? { ...p, teams } : null;
+  }).filter(Boolean);
+  // deno-lint-ignore no-explicit-any
+  const ids = new Set(projects.map((p: any) => p.id));
+  return {
+    ...d,
+    anrede: name,
+    summary: projects.length ? 'Hier siehst du die Bereiche, die für dich freigegeben sind.' : 'Für dich ist noch nichts freigegeben.',
+    kpis: [],
+    projects,
+    // deno-lint-ignore no-explicit-any
+    todos: d.todos.filter((t: any) => ids.has(t.project)),
+  };
 }
 
 const head = {
@@ -55,15 +106,16 @@ button{font:inherit;font-weight:700;padding:12px;border:0;border-radius:12px;bac
 </style></head><body>
 <form method="post" action="/hq/login">
 <img src="/assets/img/logo_ink.png" alt="Two Different Socks">
-<h1>HQ</h1><p>Nur für den Chef.</p>
-${error ? '<p class="err">Passwort stimmt nicht.</p>' : ''}
+<h1>HQ</h1><p>Anmelden</p>
+${error ? '<p class="err">Name oder Passwort stimmt nicht.</p>' : ''}
+<input type="text" name="name" placeholder="Name (leer lassen = Chef)" autocomplete="username" autocapitalize="none">
 <input type="password" name="password" placeholder="Passwort" autocomplete="current-password" required autofocus>
 <button type="submit">Anmelden</button>
 </form></body></html>`;
   return new Response(html, { status: 401, headers: head });
 }
 
-export default async (req: Request) => {
+export default async (req: Request, context: { next: () => Promise<Response> }) => {
   const url = new URL(req.url);
   const password = Netlify.env.get('HQ_PASSWORD');
   const secret = Netlify.env.get('HQ_SECRET');
@@ -80,24 +132,54 @@ export default async (req: Request) => {
 
   if (url.pathname === '/hq/login' && req.method === 'POST') {
     const form = await req.formData();
+    const name = String(form.get('name') ?? '').trim();
     const given = String(form.get('password') ?? '');
-    if (!same(given, password)) {
+    let uid: string | null = null;
+    if (!name || name.toLowerCase() === 'admin' || name.toLowerCase() === 'chef') {
+      if (same(given, password)) uid = 'admin';
+    } else {
+      try {
+        const r = await internal(url.origin, secret, { action: 'login', name, password: given });
+        if (r.ok) uid = (await r.json()).uid;
+      } catch { /* Function nicht erreichbar: Login scheitert */ }
+    }
+    if (!uid) {
       await new Promise((r) => setTimeout(r, 800)); // bremst Rateversuche
       return loginPage(true);
     }
-    const exp = String(Date.now() + DAYS * 86400000);
-    const token = `${exp}.${await hmac(secret, 'hq:' + exp)}`;
-    return new Response(null, {
-      status: 303,
-      headers: {
-        location: '/hq/',
-        'set-cookie': `${COOKIE}=${encodeURIComponent(token)}; Path=/hq; Max-Age=${DAYS * 86400}; HttpOnly; Secure; SameSite=Strict`,
-      },
-    });
+    return new Response(null, { status: 303, headers: { location: '/hq/', 'set-cookie': await cookieFor(uid, secret) } });
   }
 
-  if (await valid(readCookie(req), secret)) return; // angemeldet: Seite normal ausliefern
-  return loginPage();
+  const uid = await session(req, secret);
+  if (!uid) return loginPage();
+
+  // Admin: alles, data.json bekommt nur Rolle und Name dazu
+  const isAdmin = uid === 'admin';
+  let info: Info = null;
+  if (!isAdmin) {
+    info = await userInfo(url.origin, secret, uid);
+    if (!info) {
+      const res = loginPage(); // gesperrt oder gelöscht
+      res.headers.set('set-cookie', `${COOKIE}=; Path=/hq; Max-Age=0; HttpOnly; Secure; SameSite=Strict`);
+      return res;
+    }
+    if (url.pathname.startsWith('/hq/zugriff') || url.pathname.startsWith('/hq/api/users')) {
+      return new Response('Kein Zugriff', { status: 403, headers: head });
+    }
+    if (url.pathname === '/hq/api/awin' && !info.scopes.some((s) => s === 'mwi' || s.startsWith('mwi:'))) {
+      return new Response('Kein Zugriff', { status: 403, headers: head });
+    }
+  }
+
+  if (url.pathname === '/hq/data.json') {
+    const res = await context.next();
+    const d = await res.json();
+    const out = isAdmin ? { ...d, role: 'admin' } : { ...filterData(d, info!.scopes, info!.name), role: 'user' };
+    return new Response(JSON.stringify(out), { status: 200, headers: head_json });
+  }
+  return; // angemeldet: Seite normal ausliefern
 };
+
+const head_json = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow' };
 
 export const config = { path: ['/hq', '/hq/*'] };

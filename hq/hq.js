@@ -8,6 +8,9 @@
     palette: '<path d="M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.6 0-1.2-1-1.6-1-2.6 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="14.5" cy="7" r="1"/>',
     monitor: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
     chart: '<path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/>',
+    truck: '<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.5"/><circle cx="17" cy="18" r="1.5"/>',
+    factory: '<path d="M4 20V9l5 3V9l5 3V5h6v15H4z"/><path d="M8 16h2M13 16h2"/>',
+    list: '<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',
     scale: '<path d="M12 4v16M6 20h12M5 7h14"/><path d="M5 7l-3 6a3 3 0 0 0 6 0L5 7zM19 7l-3 6a3 3 0 0 0 6 0l-3-6z"/>'
   };
   var STATUS = { ok: 'Alles gut', warn: 'Läuft', todo: 'Braucht dich' };
@@ -75,6 +78,7 @@
     // Kennzahlen
     var kpis = document.getElementById('kpis');
     kpis.innerHTML = '';
+    kpis.hidden = !d.kpis.length;
     d.kpis.forEach(function (k) {
       var value = k.value;
       var series = k.spark;
@@ -128,7 +132,8 @@
         card.id = 'p-' + p.id + '-' + t.id;
         card.style.setProperty('--c', p.color);
         card.style.setProperty('--tint', tint(p.color, 0.09));
-        var chips = '<span class="chip chip--agent"><span class="av">' + esc(t.agent.name.charAt(0)) + '</span>' + esc(t.agent.name) + ' fragen</span>';
+        var chips = t.agent ? '<span class="chip chip--agent"><span class="av">' + esc(t.agent.name.charAt(0)) + '</span>' + esc(t.agent.name) + ' fragen</span>' : '';
+        if (t.link) chips += '<a class="chip" href="' + esc(t.link) + '" target="_blank" rel="noopener">Live-HQ öffnen ↗</a>';
         if (t.chips && t.chips.meldungen) chips += '<span class="chip chip--hot">' + t.chips.meldungen + (t.chips.meldungen === 1 ? ' Meldung' : ' Meldungen') + '</span>';
         if (t.chips && t.chips.freigabe) chips += '<span class="chip chip--hot">' + t.chips.freigabe + ' zur Freigabe</span>';
         card.innerHTML =
@@ -136,14 +141,13 @@
           '<div><h4 class="team__name">' + esc(t.name) + '</h4><div class="team__sub">' + esc(t.sub) + '</div></div>' +
           '<span class="pill"><i class="dot dot--' + t.status + '"></i>' + STATUS[t.status] + '</span></div>' +
           '<p class="team__headline">' + esc(t.headline) + '</p>' +
-          spark(t.spark, p.color, 'spark') +
-          '<div class="cap">' + esc(t.sparkCaption) + '</div>' +
+          (t.spark ? spark(t.spark, p.color, 'spark') + '<div class="cap">' + esc(t.sparkCaption) + '</div>' : '') +
           '<div class="metrics">' + t.metrics.map(function (m) {
             return '<div class="metric"><span>' + esc(m[0]) + '</span><b>' + esc(m[1]) + '</b></div>';
           }).join('') + '</div>' +
           (t.list ? '<div class="list">' + t.list.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div>' : '') +
           (t.facts ? '<div class="cap" style="margin-top:0">' + t.facts.map(esc).join(' · ') + '</div>' : '') +
-          '<p class="agent"><b>' + esc(t.agent.name) + ':</b> ' + esc(t.agent.line) + '</p>' +
+          (t.agent ? '<p class="agent"><b>' + esc(t.agent.name) + ':</b> ' + esc(t.agent.line) + '</p>' : '') +
           '<div class="chips">' + chips + '</div>';
         grid.appendChild(card);
       });
@@ -179,8 +183,39 @@
       }
     });
     html += '<div class="side__group">Du</div><a href="#todos" data-nav="todos">To-dos<i class="dot dot--warn"></i></a>';
+    if (d.role === 'admin') html += '<a href="/hq/zugriff.html">Zugriff</a>';
     html += '<a href="/hq/logout" class="side__logout">Abmelden</a>';
     side.innerHTML = html;
+  }
+
+
+  // Awin-Livezahlen über die Platzhalter in data.json legen (Mein Wunsch ist …).
+  // Fehlt der Token oder ist Awin nicht erreichbar, bleiben die bisherigen Werte stehen.
+  function eur(n) { return n.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'; }
+  function applyAwin(d, a) {
+    var pr = a.programmes || {};
+    var joined = (pr.joined || []).length, pending = (pr.pending || []).length;
+    var total = joined + pending + (pr.rejected || []).length + (pr.suspended || []).length;
+    d.kpis.forEach(function (k) {
+      if (k.label === 'Partner zugelassen') { k.value = joined + ' / ' + total; delete k.spark; }
+      if (k.label === 'Provision 30 Tage') { k.value = eur(a.commission.total); k.spark = a.commission.spark; }
+    });
+    var mwi = d.projects.filter(function (p) { return p.id === 'mwi'; })[0];
+    if (!mwi) return;
+    mwi.teams.forEach(function (t) {
+      if (t.id === 'vertrieb') {
+        t.headline = joined + ' zugelassen, ' + pending + ' Bewerbung' + (pending === 1 ? '' : 'en') + ' offen';
+        t.status = joined ? 'ok' : 'warn';
+        t.metrics = [['Zugelassen', String(joined)], ['Offen', String(pending)]];
+        t.list = (pr.joined || []).concat(pr.pending || []);
+        delete t.spark; delete t.sparkCaption;
+      }
+      if (t.id === 'finanzen') {
+        t.metrics = [['Offen', eur(a.commission.pending)], ['Bestätigt', eur(a.commission.approved)]];
+        t.spark = a.commission.spark; t.sparkCaption = 'Provision, letzte 30 Tage (€)';
+      }
+    });
+    d.updated = a.updated;
   }
 
   function load() {
@@ -188,6 +223,12 @@
     btn.classList.add('spin');
     return fetch('/hq/data.json', { cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (d) {
+        return fetch('/hq/api/awin', { cache: 'no-store' })
+          .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+          .then(function (a) { applyAwin(d, a); return d; })
+          .catch(function () { return d; });
+      })
       .then(render)
       .catch(function () {
         document.getElementById('stand').innerHTML = '<i class="dot dot--todo"></i><span class="txt">Daten nicht geladen</span>';
