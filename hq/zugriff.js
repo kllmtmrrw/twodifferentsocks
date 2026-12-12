@@ -15,11 +15,11 @@
   function scopeBoxes(prefix, selected) {
     var sel = {}; (selected || []).forEach(function (s) { sel[s] = 1; });
     return projects.map(function (p) {
-      var h = '<label class="proj"><input type="checkbox" data-scope="' + esc(p.id) + '"' + (sel[p.id] ? ' checked' : '') + '> ' + esc(p.name) + ' <small>(alles)</small></label>';
+      var h = '<div class="sc-group"><label class="sc-proj"><input type="checkbox" data-scope="' + esc(p.id) + '"' + (sel[p.id] ? ' checked' : '') + '> ' + esc(p.name) + ' <small>(alles)</small></label>';
       (p.teams || []).forEach(function (t) {
-        h += '<label class="team"><input type="checkbox" data-scope="' + esc(p.id + ':' + t.id) + '"' + (sel[p.id + ':' + t.id] ? ' checked' : '') + '> ' + esc(t.name) + '</label>';
+        h += '<label class="sc-team"><input type="checkbox" data-scope="' + esc(p.id + ':' + t.id) + '"' + (sel[p.id + ':' + t.id] ? ' checked' : '') + '> ' + esc(t.name) + '</label>';
       });
-      return h;
+      return h + '</div>';
     }).join('');
   }
   function picked(root) {
