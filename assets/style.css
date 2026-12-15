@@ -259,3 +259,20 @@ a:hover { color: #555; }
 }
 .back { display: inline-block; padding: 12px 0; font-weight: 600; }
 .placeholder { background: #FFF6BF; padding: 0 4px; }
+
+/* Blog: Bilder an der Leine */
+.prose .line { position: relative; display: flex; gap: 28px; justify-content: center; align-items: flex-start; flex-wrap: wrap; margin: 64px 0 40px; padding-top: 22px; }
+.prose .line::before { content: ""; position: absolute; left: -12px; right: -12px; top: 0; height: 16px; border-top: 3px solid var(--ink); border-radius: 50% 50% 0 0 / 16px 16px 0 0; }
+.prose .hang { position: relative; margin: 0; width: min(100%, 300px); flex: 1 1 240px; max-width: 300px; background: #fff; padding: 10px 10px 14px; border: 1px solid var(--line); box-shadow: 0 6px 16px rgba(0,0,0,.16); transform-origin: 50% 0; animation: hang-sway 6s ease-in-out infinite; }
+.prose .hang:nth-child(2) { animation-delay: -2s; margin-top: 12px; }
+.prose .hang:nth-child(3) { animation-delay: -4s; }
+.prose .hang img { margin: 0; border-radius: 0; width: 100%; }
+.prose .hang figcaption { margin-top: 10px; text-align: center; font-size: 15px; line-height: 1.35; color: var(--grey-700); }
+.prose .hang figcaption b { font-family: var(--font-display); color: var(--ink); }
+.prose .hang::before, .prose .hang::after { content: ""; position: absolute; top: -22px; width: 15px; height: 44px; border-radius: 3px; background: linear-gradient(90deg, #d9a76a, #b98348); box-shadow: 1px 2px 3px rgba(0,0,0,.3); left: 28px; }
+.prose .hang::after { left: auto; right: 28px; }
+.prose .hang--y figcaption b { background: var(--vin-yellow); padding: 1px 8px; border: 2px solid var(--ink); display: inline-block; transform: rotate(-2deg); }
+@keyframes hang-sway { 0%, 100% { transform: rotate(-1.4deg); } 50% { transform: rotate(1.4deg); } }
+@media (prefers-reduced-motion: reduce) { .prose .hang { animation: none; } }
+.article__cover--vin { display: flex; align-items: center; justify-content: center; color: #fff; font-family: var(--font-display); font-weight: 800; font-size: clamp(44px, 10vw, 110px); letter-spacing: -0.03em; }
+.article__cover--vin span { color: var(--vin-yellow); }
