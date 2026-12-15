@@ -141,9 +141,9 @@ a:hover { color: #555; }
 .sock__logo { width: 100%; height: auto; align-self: center; }
 .sock--vg .sock__logo { max-width: 230px; }
 .sock--vin .sock__logo { max-width: 250px; }
-.sock--mwi .sock__logo { max-width: 260px; }
-.sock__brand { display: flex; align-items: center; gap: 14px; }
-.sock__brand img { width: 72px; height: 72px; border-radius: 18px; flex: none; }
+.sock--mwi .sock__logo { max-width: 100%; }
+.sock__brand { display: flex; flex-direction: column; align-items: center; gap: 10px; align-self: center; text-align: center; }
+.sock__brand img { width: 88px; height: 88px; border-radius: 22px; flex: none; }
 .sock--vg .sock__more { background: #EDEBE4; color: var(--vg-green); }
 
 .sock--next .sock__card { border: 2px dashed var(--ink); background: var(--white); color: var(--ink); }
