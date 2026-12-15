@@ -138,7 +138,12 @@ a:hover { color: #555; }
 
 .sock--vg .sock__card { background: var(--vg-green); color: #EDEBE4; }
 .sock--vg .sock__label { color: var(--vg-silver); }
-.sock--vg .sock__logo { width: 100%; max-width: 230px; height: auto; align-self: center; }
+.sock__logo { width: 100%; height: auto; align-self: center; }
+.sock--vg .sock__logo { max-width: 230px; }
+.sock--vin .sock__logo { max-width: 250px; }
+.sock--mwi .sock__logo { max-width: 260px; }
+.sock__brand { display: flex; align-items: center; gap: 14px; }
+.sock__brand img { width: 72px; height: 72px; border-radius: 18px; flex: none; }
 .sock--vg .sock__more { background: #EDEBE4; color: var(--vg-green); }
 
 .sock--next .sock__card { border: 2px dashed var(--ink); background: var(--white); color: var(--ink); }
