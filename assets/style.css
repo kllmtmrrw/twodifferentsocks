@@ -295,6 +295,6 @@ a:hover { color: #555; }
 }
 @media (max-width: 1150px) and (prefers-reduced-motion: reduce) { .sock__card { animation: none; } }
 .blog-list { padding-bottom: 88px; }
-.prose .vollbild { margin: 44px 0; width: 100vw; position: relative; left: 50%; margin-left: -50vw; }
-.prose .vollbild img { margin: 0; border-radius: 0; width: 100%; height: clamp(260px, 52vw, 620px); object-fit: cover; object-position: 50% 45%; }
-.prose .vollbild figcaption { max-width: 760px; margin: 12px auto 0; padding: 0 24px; font-size: 15px; color: var(--grey-600); }
+.prose .vollbild { margin: 40px 0; }
+.prose .vollbild img { margin: 0; border-radius: 20px; width: 100%; height: auto; }
+.prose .vollbild figcaption { margin: 10px 0 0; font-size: 15px; color: var(--grey-600); }
