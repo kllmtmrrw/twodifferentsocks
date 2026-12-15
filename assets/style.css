@@ -168,6 +168,9 @@ a:hover { color: #555; }
 .me__text p { margin: 0; font-size: 19px; line-height: 1.65; color: var(--grey-700); }
 .me__facts { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 4px 0 0; list-style: none; }
 .me__facts li { padding: 8px 14px; border-radius: 999px; border: 2px solid var(--ink); font-size: 14px; font-weight: 600; }
+.me__facts .me__link { padding: 0; background: var(--ink); }
+.me__facts .me__link a { display: block; padding: 8px 14px; color: var(--white); text-decoration: none; }
+.me__facts .me__link:hover { background: var(--grey-700); border-color: var(--grey-700); }
 
 /* ---------- Über uns ---------- */
 .about { background: var(--grey-50); }
