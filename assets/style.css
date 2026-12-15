@@ -294,3 +294,4 @@ a:hover { color: #555; }
   .sock:hover .sock__card { animation-play-state: paused; }
 }
 @media (max-width: 1150px) and (prefers-reduced-motion: reduce) { .sock__card { animation: none; } }
+.blog-list { padding-bottom: 88px; }

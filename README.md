@@ -52,7 +52,7 @@ Vor dem Livegang lokal einbinden:
 ## Platzhalter
 
 Alles mit gelbem Hintergrund (`class="placeholder"`) ist noch auszufüllen: Name, Ort, Datum, Impressum, Datenschutz,
-Links zu Places4Kids und VINWEAR (`href="#"` in `index.html`), Instagram-Link.
+Links zu Places4Kids und VINWEAR (`href="#"` in `index.html`).
 
 ### Passwortschutz
 
