@@ -283,3 +283,15 @@ a:hover { color: #555; }
 .post-card__img--wort { font-family: var(--font-display); font-weight: 800; font-size: 44px; letter-spacing: -0.03em; color: #fff; }
 .post-card__img--wort span { color: var(--vin-yellow); }
 @media (max-width: 640px) { .prose .line { flex-wrap: nowrap; gap: 12px; } .prose .hang { flex: 1 1 0; min-width: 0; padding: 6px 6px 10px; } .prose .hang::before { left: 14px; } .prose .hang::after { right: 14px; } .prose .hang figcaption { font-size: 13px; } }
+
+/* Wenn die Karten umbrechen: jede Reihe bekommt ihre eigene Leine */
+@media (max-width: 1150px) {
+  .clothesline__rope { display: none; }
+  .clothesline__items { row-gap: 48px; }
+  .sock { position: relative; transform: none; animation: none; margin-top: 0; }
+  .sock::before { content: ""; position: absolute; z-index: 0; top: 21px; left: 50%; width: 100vw; margin-left: -50vw; border-top: 3px solid var(--ink); }
+  .sock__peg { z-index: 1; }
+  .sock__card { transform-origin: 50% 0; transform: rotate(var(--r, 0deg)); animation: sway var(--d, 4.5s) ease-in-out infinite; animation-delay: var(--dl, 0s); }
+  .sock:hover .sock__card { animation-play-state: paused; }
+}
+@media (max-width: 1150px) and (prefers-reduced-motion: reduce) { .sock__card { animation: none; } }
