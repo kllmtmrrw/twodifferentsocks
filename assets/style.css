@@ -298,5 +298,7 @@ a:hover { color: #555; }
 .prose .vollbild { margin: 40px 0; }
 .prose .vollbild img { margin: 0; border-radius: 20px; width: 100%; height: auto; }
 .prose .vollbild figcaption { margin: 10px 0 0; font-size: 15px; color: var(--grey-600); }
-.prose .hang--breit { max-width: 340px; flex: 1 1 280px; }
-.prose .hang--breit img { border: 1px solid var(--line); }
+.prose .shot { margin: 28px 0; }
+.prose .shot img { margin: 0; width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--line); }
+.prose .shot figcaption { margin-top: 10px; font-size: 15px; color: var(--grey-600); }
+.prose .shot figcaption b { color: var(--ink); font-family: var(--font-display); }
