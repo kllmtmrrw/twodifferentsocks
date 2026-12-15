@@ -271,7 +271,6 @@ a:hover { color: #555; }
 .prose .hang figcaption b { font-family: var(--font-display); color: var(--ink); }
 .prose .hang::before, .prose .hang::after { content: ""; position: absolute; top: -30px; width: 15px; height: 44px; border-radius: 3px; background: linear-gradient(90deg, #d9a76a, #b98348); box-shadow: 1px 2px 3px rgba(0,0,0,.3); left: 28px; }
 .prose .hang::after { left: auto; right: 28px; }
-.prose .hang--y figcaption b { background: var(--vin-yellow); padding: 1px 8px; border: 2px solid var(--ink); display: inline-block; transform: rotate(-2deg); }
 @keyframes hang-sway { 0%, 100% { transform: rotate(-1.4deg); } 50% { transform: rotate(1.4deg); } }
 @media (prefers-reduced-motion: reduce) { .prose .hang { animation: none; } }
 .article__cover--vin { display: flex; align-items: center; justify-content: center; color: #fff; font-family: var(--font-display); font-weight: 800; font-size: clamp(44px, 10vw, 110px); letter-spacing: -0.03em; }
